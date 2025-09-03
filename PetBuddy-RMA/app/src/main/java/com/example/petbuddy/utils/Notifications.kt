@@ -7,7 +7,7 @@ import com.example.petbuddy.R
 
 fun showNotification(context: Context, title: String, message: String) {
     val builder = NotificationCompat.Builder(context, "appointments_channel")
-        .setSmallIcon(R.drawable.ic_launcher_foreground) // zamijeni ako imaš svoju ikonu
+        .setSmallIcon(R.drawable.ic_launcher_foreground)
         .setContentTitle(title)
         .setContentText(message)
         .setPriority(NotificationCompat.PRIORITY_DEFAULT)

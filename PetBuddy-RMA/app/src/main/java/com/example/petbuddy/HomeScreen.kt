@@ -38,6 +38,7 @@ fun HomeScreen(
 
     var pets by remember { mutableStateOf(listOf<Pet>()) }
     var isLoading by remember { mutableStateOf(true) }
+    // "isLoading" označuje učitava li se još uvijek sadržaj
 
     // Za brisanje i uređivanje
     var petToDelete by remember { mutableStateOf<Pet?>(null) }
@@ -67,6 +68,7 @@ fun HomeScreen(
     }
 
     if (isLoading) {
+        // Ako se još uvijek učitava, prikaži samo spinner u sredini
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
         }
@@ -86,7 +88,9 @@ fun HomeScreen(
         )
 
         LazyColumn(modifier = Modifier.weight(1f)) {
+            // "LazyColumn" je lista koja se može scrollati
             items(pets) { pet ->
+                // Za svaki element iz liste "pets" nacrtaj jedan "Card".
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -104,6 +108,7 @@ fun HomeScreen(
                         if (pet.imageUrl.isNotEmpty()) {
                             Image(
                                 painter = rememberAsyncImagePainter(pet.imageUrl),
+                                // "rememberAsyncImagePainter" asinkrono učitava sliku s interneta (preko COIL-a)
                                 contentDescription = "Pet image",
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -215,7 +220,7 @@ fun HomeScreen(
                 Column {
                     OutlinedTextField(
                         value = editName,
-                        onValueChange = { editName = it },
+                        onValueChange = { editName = it }, // Svaka promjena ažurira "editName"
                         label = { Text("Name") },
                         singleLine = true
                     )

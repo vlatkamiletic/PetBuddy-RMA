@@ -47,6 +47,7 @@ fun PetDetailsScreen(navController: NavController, petId: String, petName: Strin
 
 
     fun loadAppointments() {
+        // Funkcija koja čita termine iz Firestore-a za dani petId i trenutnog korisnika, te ih sortira.
         isLoading = true
         db.collection("appointments")
             .whereEqualTo("petId", petId)
@@ -64,6 +65,7 @@ fun PetDetailsScreen(navController: NavController, petId: String, petName: Strin
                         notes = doc.getString("notes") ?: ""
                     )
                 }.let { list ->
+                    // Nakon mapiranja primijeni sortiranje ovisno o odabranoj opciji:
                     if (sortOption == "Earliest first") list.sortedBy { it.date.toDate() }
                     else list.sortedByDescending { it.date.toDate() }
                 }
@@ -76,6 +78,7 @@ fun PetDetailsScreen(navController: NavController, petId: String, petName: Strin
     }
 
     LaunchedEffect(sortOption) {
+        // Ovaj blok se pokrene kada se promijeni "sortOption" (ili prvi put kad se ekran prikaže).
         loadAppointments()
     }
 
@@ -106,6 +109,7 @@ fun PetDetailsScreen(navController: NavController, petId: String, petName: Strin
 
 
         ) {
+            // je li padajući izbornik za sortiranje otvoren.
             var expanded by remember { mutableStateOf(false) }
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -130,9 +134,10 @@ fun PetDetailsScreen(navController: NavController, petId: String, petName: Strin
                 }
             }
 
+            // Polje za pretraživanje termina.
             OutlinedTextField(
                 value = searchQuery,
-                onValueChange = { searchQuery = it },
+                onValueChange = { searchQuery = it }, // Ažuriranje stanja kod svakog unosa.
                 label = { Text("Search appointments") },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -144,6 +149,7 @@ fun PetDetailsScreen(navController: NavController, petId: String, petName: Strin
                     CircularProgressIndicator()
                 }
             } else {
+                // Kada podaci stignu, primijeni filtriranje
                 val filteredAppointments = appointments.filter {
                     it.type.contains(searchQuery, ignoreCase = true) ||
                             it.notes.contains(searchQuery, ignoreCase = true) ||
@@ -197,7 +203,7 @@ fun PetDetailsScreen(navController: NavController, petId: String, petName: Strin
             }
         }
     }
-
+    // Dodavanje termina
     if (showAddDialog) {
         AppointmentDialog(
             onDismiss = { showAddDialog = false },
@@ -221,7 +227,7 @@ fun PetDetailsScreen(navController: NavController, petId: String, petName: Strin
             }
         )
     }
-
+    // Uređivanje termina
     if (showEditDialog && selectedAppointment != null) {
         val appointment = selectedAppointment!!
         AppointmentDialog(
@@ -294,7 +300,7 @@ fun PetDetailsScreen(navController: NavController, petId: String, petName: Strin
 }
 
 
-
+// DIJALOG ZA UNOS JEDNOG TERMINA (AppointmentDialog)
 @Composable
 fun AppointmentDialog(
     onDismiss: () -> Unit,
@@ -306,6 +312,7 @@ fun AppointmentDialog(
     initialEndDate: Date? = null
 ) {
     val context = LocalContext.current
+    // "now" je kalendar s trenutačnim vremenom
     val now = remember { Calendar.getInstance() }
     val calendar = remember { Calendar.getInstance() }
     val dateFormatter = remember { SimpleDateFormat("dd.MM.yyyy. HH:mm", Locale.getDefault()) }
@@ -387,6 +394,7 @@ fun AppointmentDialog(
                     }
                 }
 
+                // Ako je odabran "Other", prikaži dodatno polje za upis vlastitog naziva tipa.
                 if (type == "Other") {
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(
@@ -400,22 +408,26 @@ fun AppointmentDialog(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
+                // Za "Medication" biramo POČETNI i ZAVRŠNI datum/vrijeme (raspon).
                 if (type == "Medication") {
                     Text("Start Date & Time")
                     Button(onClick = {
+                        // Otvori prvo DatePickerDialog za datum...
                         DatePickerDialog(
                             context,
                             { _, year, month, day ->
                                 calendar.set(Calendar.YEAR, year)
                                 calendar.set(Calendar.MONTH, month)
                                 calendar.set(Calendar.DAY_OF_MONTH, day)
+                                // ...pa otvori TimePickerDialog za vrijeme:
                                 TimePickerDialog(
                                     context,
                                     { _, hour, minute ->
                                         calendar.set(Calendar.HOUR_OF_DAY, hour)
                                         calendar.set(Calendar.MINUTE, minute)
-                                        val pickedDate = calendar.time
+                                        val pickedDate = calendar.time  // Sastavi Date iz kalendara.
                                         if (pickedDate.after(now.time)) {
+                                            // Ako je u budućnosti – prihvati.
                                             selectedDate = pickedDate
                                             errorMessage = ""
                                         } else {
@@ -443,6 +455,8 @@ fun AppointmentDialog(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
+
+                    // Isti postupak za ZAVRŠNI datum/vrijeme:
                     Text("End Date & Time")
                     Button(onClick = {
                         DatePickerDialog(

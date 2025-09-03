@@ -27,12 +27,12 @@ fun LoginScreen(
     onNavigateToRegister: () -> Unit
 ) {
     val context = LocalContext.current
-    val auth = FirebaseAuth.getInstance()
+    val auth = FirebaseAuth.getInstance()  // Dobivamo instancu FirebaseAuth klijenta
 
     val isDarkTheme = isSystemInDarkTheme()
     val textColor = if (isDarkTheme) Color.White else Color.Black
 
-    Scaffold(
+    Scaffold(  // osnovni kostur ekrana
         topBar = {
             TopAppBar(
                 title = {
@@ -95,6 +95,7 @@ fun LoginScreen(
 
             Button(
                 onClick = {
+                    // Pokrećemo prijavu na Firebase koristeći upisani email i lozinku - vrati task
                     auth.signInWithEmailAndPassword(email, password)
                         .addOnCompleteListener { task ->
                             if (task.isSuccessful) {

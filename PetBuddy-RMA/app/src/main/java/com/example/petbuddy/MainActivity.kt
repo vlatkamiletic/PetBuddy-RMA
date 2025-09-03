@@ -23,6 +23,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        // KREIRANJE KANALA ZA NOTIFIKACIJE
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 "appointments_channel",
@@ -40,11 +41,14 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun AppNavigation() {
+    // "NavController" upravlja kretanjem između ekrana
     val navController = rememberNavController()
 
+    // "NavHost" je glavni kontejner za ekrane
     NavHost(navController = navController, startDestination = "login") {
 
         composable("login") {
+            // Definira ekran pod rutom "login"
             LoginScreen(
                 onLoginSuccess = {
                     navController.navigate("home") {
@@ -62,6 +66,7 @@ fun AppNavigation() {
                 onRegistrationSuccess = {
                     navController.navigate("home") {
                         popUpTo("register") { inclusive = true }
+                        // Ukloni "register" iz back stack-a da se ne može vratiti natrag.
                     }
                 },
                 onBackToLogin = {

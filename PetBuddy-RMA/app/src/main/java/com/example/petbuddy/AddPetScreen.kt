@@ -27,7 +27,9 @@ fun AddPetScreen(
     onCancel: () -> Unit
 ) {
     val context = LocalContext.current
+    // "db" je instanca Firestore baze: preko nje spremamo dokument s podacima o ljubimcu.
     val db = FirebaseFirestore.getInstance()
+    // "storageRef" je referenca na  Firebase Storage spremište
     val storageRef = FirebaseStorage.getInstance().reference
 
     val isDarkTheme = isSystemInDarkTheme()
@@ -35,24 +37,33 @@ fun AddPetScreen(
 
     var name by remember { mutableStateOf("") }
     var type by remember { mutableStateOf("") }
+    // Stanje koje čuva Uri odabrane slike
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
     var isUploading by remember { mutableStateOf(false) }
 
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
+        // "GetContent" otvara galeriju i vraća Uri odabranog sadržaja.
     ) { uri: Uri? ->
         selectedImageUri = uri
     }
 
     fun uploadImageAndSavePet() {
+        // Ova funkcija prvo šalje sliku u Firebase Storage, zatim u Firestore zapisuje podatke o ljubimcu.
+        // Generiramo jedinstveno ime datoteke za sliku.
         val fileName = UUID.randomUUID().toString() + ".jpg"
+
+        // Kreiramo "podmapu" u Storage-u: "pet_images/filename"
+        // "imageRef" je referenca gdje će se slika uploadati.
         val imageRef = storageRef.child("pet_images/$fileName")
 
         selectedImageUri?.let { uri ->
             isUploading = true
             imageRef.putFile(uri)
+                // Pokrećemo upload odabrane slike u Storage na zadanu referencu.
                 .addOnSuccessListener {
                     imageRef.downloadUrl.addOnSuccessListener { downloadUrl ->
+                        // Tražimo URL (downloadUrl) za upravo uploadanu sliku.
 
                         val userId = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
 
@@ -69,15 +80,19 @@ fun AddPetScreen(
                                 Toast.makeText(context, "Pet added successfully!", Toast.LENGTH_SHORT).show()
                                 isUploading = false
                                 onPetAdded()
+
+                                // NOTIFIKACIJA
                                 showNotification(context, "PetBuddy", "Added new pet: $name")
                             }
                             .addOnFailureListener { e ->
+                                // Ako spremanje u Firestore nije uspjelo
                                 Toast.makeText(context, "Failed to add pet: ${e.message}", Toast.LENGTH_SHORT).show()
                                 isUploading = false
                             }
                     }
                 }
                 .addOnFailureListener { e ->
+                    // Ako upload slike u Storage nije uspio
                     Toast.makeText(context, "Image upload failed: ${e.message}", Toast.LENGTH_SHORT).show()
                     isUploading = false
                 }
@@ -139,6 +154,7 @@ fun AddPetScreen(
 
         selectedImageUri?.let { uri ->
             Image(
+                // COIL painter asinkrono učitava sliku iz zadanog Uri-ja.
                 painter = rememberAsyncImagePainter(uri),
                 contentDescription = "Selected image",
                 modifier = Modifier
